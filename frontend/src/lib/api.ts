@@ -3,6 +3,10 @@ import type { AuthResp } from "./types";
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, "") || "/api";
 const TOKEN_KEY = "sp_token";
 const USER_KEY = "sp_usuario";
+const ALUNO_TOKEN_KEY = "sp_aluno_token";
+
+/** O app do aluno vive em /aluno e usa um token próprio, separado do da equipe. */
+export const areaAluno = () => window.location.pathname.startsWith("/aluno");
 
 export class ApiError extends Error {
   constructor(message: string, public status: number, public traceId?: string) {
@@ -25,6 +29,12 @@ export const sessao = {
   limpar: () => { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); },
 };
 
+export const sessaoAluno = {
+  token: () => localStorage.getItem(ALUNO_TOKEN_KEY),
+  salvar: (token: string) => localStorage.setItem(ALUNO_TOKEN_KEY, token),
+  limpar: () => localStorage.removeItem(ALUNO_TOKEN_KEY),
+};
+
 function mensagemDeErro(body: unknown, status: number): { msg: string; trace?: string } {
   const b = body as { detail?: unknown; trace_id?: string } | null;
   const d = b?.detail;
@@ -44,7 +54,7 @@ function mensagemDeErro(body: unknown, status: number): { msg: string; trace?: s
 export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown; query?: Record<string, unknown> } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-  const token = sessao.token();
+  const token = areaAluno() ? sessaoAluno.token() : sessao.token();
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let url = BASE + path;

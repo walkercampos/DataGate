@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { fmtData } from "../lib/datas";
 import { useApi, useDebounce } from "../lib/hooks";
 import type { Aluno } from "../lib/types";
+import AcessoAppAluno from "./AcessoAppAluno";
 import ContratoAluno from "./ContratoAluno";
 import ProntuarioAluno from "./ProntuarioAluno";
 
@@ -113,7 +114,7 @@ function FormAluno({ aberto, onFechar, aluno, onSalvo }: { aberto: boolean; onFe
 
 function FichaAluno({ id, voltar }: { id: string; voltar: () => void }) {
   const q = useApi<Aluno>(`/alunos/${id}`);
-  const [aba, setAba] = useState<"plano" | "prontuario" | "dados">("plano");
+  const [aba, setAba] = useState<"plano" | "prontuario" | "app" | "dados">("plano");
   const [editar, setEditar] = useState(false);
   const a = q.data;
 
@@ -139,9 +140,10 @@ function FichaAluno({ id, voltar }: { id: string; voltar: () => void }) {
         <Botao variante="secundario" onClick={() => setEditar(true)}><UserRound className="h-4 w-4" /> Editar</Botao>
       </Cartao>
 
-      <Abas abas={[{ id: "plano", rotulo: "Plano e horários" }, { id: "prontuario", rotulo: "Prontuário" }, { id: "dados", rotulo: "Observações" }]} ativa={aba} onChange={setAba} />
+      <Abas abas={[{ id: "plano", rotulo: "Plano e horários" }, { id: "prontuario", rotulo: "Prontuário" }, { id: "app", rotulo: "App" }, { id: "dados", rotulo: "Observações" }]} ativa={aba} onChange={setAba} />
       {aba === "plano" && <ContratoAluno aluno={a} onMudou={q.recarregar} />}
       {aba === "prontuario" && <ProntuarioAluno aluno={a} />}
+      {aba === "app" && <AcessoAppAluno aluno={a} />}
       {aba === "dados" && (
         <Cartao className="p-5 text-sm whitespace-pre-wrap text-slate-700">{a.observacoes || <span className="text-slate-400">Sem observações.</span>}</Cartao>
       )}

@@ -86,3 +86,23 @@ export type Registro = {
   atualizado_em: string | null;
 };
 export type Verificacao = { id: string; hash_registrado: string; hash_recalculado: string; integro: boolean };
+
+export type AcessoApp = {
+  possui_acesso: boolean; email: string | null; ativo: boolean; senha_criada: boolean;
+  convite_pendente: boolean; convite_expira_em: string | null; ultimo_login_em: string | null;
+};
+export type Convite = { email: string; codigo: string; expira_em: string };
+
+export type AlunoMe = {
+  id: string; nome: string; estudio_nome: string; creditos_reposicao: number;
+  creditos_validade_ate: string | null; antecedencia_cancelamento_horas: number; fuso_horario: string;
+};
+export type AulaApp = {
+  id: string; titulo: string; tipo: TipoAula; inicio: string; duracao_minutos: number; vagas: number;
+  meu_agendamento: { id: string; status: StatusAgendamento; tipo: "regular" | "reposicao" } | null;
+};
+export type AgendamentoApp = {
+  id: string; aula_id: string; titulo: string; inicio: string; duracao_minutos: number;
+  status: StatusAgendamento; tipo: "regular" | "reposicao"; cancela_com_credito: boolean;
+};
+export type Acao = { mensagem: string; credito_gerado: boolean };

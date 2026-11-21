@@ -12,6 +12,8 @@ from app.core.database import create_engine, create_session_factory
 from app.core.exceptions import register_exception_handlers
 from app.modules.agenda.router import router as agenda_router
 from app.modules.alunos.router import router as alunos_router
+from app.modules.app_aluno.router import app_aluno as app_aluno_router
+from app.modules.app_aluno.router import equipe as acesso_app_router
 from app.modules.auth.router import router as auth_router
 from app.modules.contratos.router import router as contratos_router
 from app.modules.estudio.router import router as estudio_router
@@ -53,7 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_exception_handlers(app)
     for router in (
         health_router, auth_router, estudio_router, alunos_router, planos_router, contratos_router, agenda_router,
-        prontuario_router,
+        prontuario_router, acesso_app_router, app_aluno_router,
     ):
         app.include_router(router)
     return app

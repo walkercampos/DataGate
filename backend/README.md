@@ -13,6 +13,7 @@ FastAPI + PostgreSQL 16 (SQLAlchemy 2.0 async/asyncpg) + Redis. Multi-tenant com
 | 4 | Planos e contratos com horários fixos; grade mensal automática e idempotente | ✅ |
 | 5 | Prontuário: avaliação/evolução, assinatura, hash SHA-256 e trigger de imutabilidade | ✅ |
 | 7 | Atendimento individual (1:1): capacidade 1 garantida no banco, já agenda o paciente; grade fixa nunca usa horário individual | ✅ |
+| 8 | App do aluno (`/aluno`): convite com código, login próprio, agendar reposição, desmarcar, remarcar (tudo ou nada); token do aluno não abre rotas da equipe | ✅ |
 | Web | Interface própria em `../frontend` (React + Vite + Tailwind) | ✅ |
 | 6 | WhatsApp (WAHA + ARQ): lembrete 24h, cancelamento por "2", webhooks idempotentes | ⏳ |
 
@@ -44,6 +45,12 @@ FastAPI + PostgreSQL 16 (SQLAlchemy 2.0 async/asyncpg) + Redis. Multi-tenant com
 | GET/PATCH/DELETE | `/prontuario/{id}` | Ver / editar / excluir (só rascunho) |
 | POST | `/prontuario/{id}/assinar` | Assina: o banco grava hash SHA-256 e bloqueia |
 | GET | `/prontuario/{id}/verificar` | Recalcula o hash e confere a integridade |
+| GET/DELETE | `/alunos/{id}/acesso-app` | Status / revogar o app do aluno (equipe) |
+| POST | `/alunos/{id}/acesso-app/convite` | Gera código de convite (7 dias; zera a senha) |
+| POST | `/app/ativar`, `/app/login` | Primeiro acesso e login do aluno |
+| GET | `/app/me`, `/app/aulas`, `/app/agendamentos` | Dados, turmas com vagas (sem nomes de outros), meus agendamentos |
+| POST | `/app/aulas/{id}/agendar` | Agenda usando 1 crédito de reposição |
+| POST | `/app/agendamentos/{id}/cancelar` · `/remarcar` | Desmarcar · remarcar no prazo (sem gastar crédito) |
 
 ## Estrutura
 
