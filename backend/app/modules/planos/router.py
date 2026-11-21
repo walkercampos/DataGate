@@ -14,7 +14,7 @@ router = APIRouter(prefix="/planos", tags=["planos"])
 async def criar(
     dados: PlanoCreate,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> PlanoOut:
     return await service.criar(session, usuario.tenant_id, dados)
 
@@ -23,7 +23,7 @@ async def criar(
 async def listar(
     apenas_ativos: bool = True,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> list[PlanoOut]:
     return await service.listar(session, usuario.tenant_id, apenas_ativos)
 
@@ -33,6 +33,6 @@ async def atualizar(
     plano_id: UUID,
     dados: PlanoUpdate,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> PlanoOut:
     return await service.atualizar(session, usuario.tenant_id, plano_id, dados)

@@ -10,18 +10,18 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/registrar", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
-async def registrar(dados: RegistrarIn, request: Request, session: AsyncSession = Depends(get_session)) -> TokenOut:
+async def registrar(dados: RegistrarIn, request: Request, session: AsyncSession = Depends(get_session, scope="function")) -> TokenOut:
     """Cria um novo estúdio (tenant) e o usuário administrador dele."""
     return await service.registrar_estudio(session, request.app.state.settings, dados)
 
 
 @router.post("/login", response_model=TokenOut)
-async def login(dados: LoginIn, request: Request, session: AsyncSession = Depends(get_session)) -> TokenOut:
+async def login(dados: LoginIn, request: Request, session: AsyncSession = Depends(get_session, scope="function")) -> TokenOut:
     return await service.login(session, request.app.state.settings, dados)
 
 
 @router.get("/me", response_model=UsuarioOut)
 async def me(
-    usuario: UsuarioAtual = Depends(get_usuario_atual), session: AsyncSession = Depends(get_tenant_session)
+    usuario: UsuarioAtual = Depends(get_usuario_atual), session: AsyncSession = Depends(get_tenant_session, scope="function")
 ) -> UsuarioOut:
     return await service.obter_usuario(session, usuario.tenant_id, usuario.usuario_id)

@@ -10,7 +10,7 @@ router = APIRouter(prefix="/estudio", tags=["estudio"])
 
 @router.get("", response_model=EstudioOut)
 async def obter(
-    usuario: UsuarioAtual = Depends(get_usuario_atual), session: AsyncSession = Depends(get_tenant_session)
+    usuario: UsuarioAtual = Depends(get_usuario_atual), session: AsyncSession = Depends(get_tenant_session, scope="function")
 ) -> EstudioOut:
     return await service.obter(session, usuario.tenant_id)
 
@@ -19,6 +19,6 @@ async def obter(
 async def atualizar(
     dados: EstudioUpdate,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> EstudioOut:
     return await service.atualizar(session, usuario, dados)

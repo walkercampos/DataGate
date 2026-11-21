@@ -9,7 +9,7 @@ router = APIRouter(tags=["health"])
 
 
 @router.get("/health", response_model=HealthOut)
-async def health(request: Request, response: Response, session: AsyncSession = Depends(get_session)) -> HealthOut:
+async def health(request: Request, response: Response, session: AsyncSession = Depends(get_session, scope="function")) -> HealthOut:
     result = await service.check_health(session, request.app.state.redis)
     if result.status != "ok":
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE

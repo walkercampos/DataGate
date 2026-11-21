@@ -23,7 +23,7 @@ router = APIRouter(prefix="/contratos", tags=["contratos"])
 async def criar(
     dados: ContratoCreate,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> ContratoCriadoOut:
     """Contrata um plano com horários fixos e já gera a grade do mês."""
     return await service.criar(session, usuario.tenant_id, dados)
@@ -34,7 +34,7 @@ async def listar(
     aluno_id: UUID | None = None,
     status_contrato: Literal["ativo", "encerrado"] | None = None,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> list[ContratoOut]:
     return await service.listar(session, usuario.tenant_id, aluno_id, status_contrato)
 
@@ -43,7 +43,7 @@ async def listar(
 async def gerar_grade_mensal(
     dados: MesIn,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> list[GradeOut]:
     """Gera a grade do mês para todos os contratos ativos (idempotente)."""
     return await service.gerar_grade_mensal(session, usuario.tenant_id, dados.ano, dados.mes)
@@ -53,7 +53,7 @@ async def gerar_grade_mensal(
 async def obter(
     contrato_id: UUID,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> ContratoOut:
     return await service.obter(session, usuario.tenant_id, contrato_id)
 
@@ -63,7 +63,7 @@ async def gerar_grade(
     contrato_id: UUID,
     dados: MesIn,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> GradeOut:
     return await service.gerar_grade(session, usuario.tenant_id, contrato_id, dados.ano, dados.mes)
 
@@ -73,6 +73,6 @@ async def encerrar(
     contrato_id: UUID,
     dados: EncerrarIn,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> EncerrarOut:
     return await service.encerrar(session, usuario.tenant_id, contrato_id, dados)

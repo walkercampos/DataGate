@@ -15,7 +15,7 @@ async def criar(
     aluno_id: UUID,
     dados: RegistroCreate,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> RegistroOut:
     """Cria uma avaliação ou evolução como RASCUNHO."""
     return await service.criar(session, usuario, aluno_id, dados)
@@ -25,7 +25,7 @@ async def criar(
 async def listar(
     aluno_id: UUID,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> list[RegistroOut]:
     return await service.listar_do_aluno(session, usuario.tenant_id, aluno_id)
 
@@ -34,7 +34,7 @@ async def listar(
 async def obter(
     registro_id: UUID,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> RegistroOut:
     return await service.obter(session, usuario.tenant_id, registro_id)
 
@@ -44,7 +44,7 @@ async def atualizar(
     registro_id: UUID,
     dados: RegistroUpdate,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> RegistroOut:
     return await service.atualizar(session, usuario.tenant_id, registro_id, dados)
 
@@ -53,7 +53,7 @@ async def atualizar(
 async def excluir(
     registro_id: UUID,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> Response:
     await service.excluir(session, usuario.tenant_id, registro_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -63,7 +63,7 @@ async def excluir(
 async def assinar(
     registro_id: UUID,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> RegistroOut:
     """Assina o registro: o banco grava data, hash SHA-256 e bloqueia alterações para sempre."""
     return await service.assinar(session, usuario, registro_id)
@@ -73,7 +73,7 @@ async def assinar(
 async def verificar(
     registro_id: UUID,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> VerificacaoOut:
     """Recalcula o hash e compara com o gravado na assinatura."""
     return await service.verificar(session, usuario.tenant_id, registro_id)

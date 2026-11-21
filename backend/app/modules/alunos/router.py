@@ -14,7 +14,7 @@ router = APIRouter(prefix="/alunos", tags=["alunos"])
 async def criar(
     dados: AlunoCreate,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> AlunoOut:
     return await service.criar(session, usuario.tenant_id, dados)
 
@@ -24,7 +24,7 @@ async def listar(
     busca: str | None = Query(default=None, max_length=100),
     apenas_ativos: bool = True,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> list[AlunoOut]:
     return await service.listar(session, usuario.tenant_id, busca, apenas_ativos)
 
@@ -33,7 +33,7 @@ async def listar(
 async def obter(
     aluno_id: UUID,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> AlunoOut:
     return await service.obter(session, usuario.tenant_id, aluno_id)
 
@@ -43,6 +43,6 @@ async def atualizar(
     aluno_id: UUID,
     dados: AlunoUpdate,
     usuario: UsuarioAtual = Depends(get_usuario_atual),
-    session: AsyncSession = Depends(get_tenant_session),
+    session: AsyncSession = Depends(get_tenant_session, scope="function"),
 ) -> AlunoOut:
     return await service.atualizar(session, usuario.tenant_id, aluno_id, dados)
